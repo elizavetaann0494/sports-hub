@@ -284,11 +284,49 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
 
     <div class="panel">
       <h3>UEFA Champions League</h3>
-      <div class="empty">
-        <strong>Awaiting competition data</strong>
-        League phase, standings, draws and knockout rounds will be displayed here.
+
+      <h4>League Phase Standings</h4>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>POS</th>
+              <th>CLUB</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>PTS</th>
+            </tr>
+          </thead>
+          <tbody id="champions-league-standings">
+            <tr>
+              <td colspan="10" class="muted">
+                Loading Champions League standings...
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+
+  <p class="muted">
+    Season 2026/27 · Source: football-data.org
+  </p>
+
+  <h4>Knockout Stage</h4>
+  <div class="empty">
+    Knockout fixtures and results will appear here.
+  </div>
+
+  <h4>Draws</h4>
+  <div class="empty">
+    Champions League draws will appear here.
+  </div>
+</div>
 
     <div class="panel">
       <h3>Statistics</h3>
