@@ -798,7 +798,235 @@ async function loadChampionsLeagueStandings() {
 
 // ARSENAL FIXTURES & RESULTS
 
+function renderAdvancedStatistics(matches) {
+  const cleanSheetsContainer =
+    document.getElementById("statistics-clean-sheets");
 
+  const recentFormContainer =
+    document.getElementById("statistics-recent-form");
+
+  const homeAwayContainer =
+    document.getElementById("statistics-home-away");
+
+  if (!cleanSheetsContainer || !recentFormContainer || !homeAwayContainer) {
+    return;
+  }
+
+  const finishedMatches = matches.filter(match =>
+    match.status === "FINISHED" &&
+    match.score?.fullTime &&
+    match.score.fullTime.home != null &&
+    match.score.fullTime.away != null
+  );
+
+  function getGoals(match) {
+    const isHome = match.homeTeam?.id === 57;
+
+    return {
+      scored: isHome
+        ? match.score.fullTime.home
+        : match.score.fullTime.away,
+
+      conceded: isHome
+        ? match.score.fullTime.away
+        : match.score.fullTime.home
+    };
+  }
+
+  // CLEAN SHEETS
+
+  function countCleanSheets(competitionMatches) {
+    return competitionMatches.filter(match =>
+      getGoals(match).conceded === 0
+    ).length;
+  }
+
+  const plMatches = finishedMatches.filter(match =>
+    match.competition?.name === "Premier League"
+  );
+
+  const clMatches = finishedMatches.filter(match =>
+    match.competition?.name === "UEFA Champions League"
+  );
+
+  const cleanSheetItems = [
+    ["All Competitions", countCleanSheets(finishedMatches)],
+    ["Premier League", countCleanSheets(plMatches)],
+    ["Champions League", countCleanSheets(clMatches)]
+  ];
+
+  cleanSheetsContainer.innerHTML = `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      gap:12px;
+      margin:15px 0 25px;
+    ">
+      ${cleanSheetItems.map(item => `
+        <div style="
+          background:rgba(255,255,255,0.05);
+          border:1px solid rgba(255,255,255,0.1);
+          border-radius:10px;
+          padding:16px;
+        ">
+          <div class="muted" style="font-size:12px;">
+            ${item[0]}
+          </div>
+          <div style="font-size:25px;font-weight:700;margin-top:8px;">
+            ${item[1]}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  // RECENT FORM
+
+  const lastFive = [...finishedMatches]
+    .sort((a, b) =>
+      new Date(b.utcDate) - new Date(a.utcDate)
+    )
+    .slice(0, 5)
+    .reverse();
+
+  const formItems = lastFive.map(match => {
+    const goals = getGoals(match);
+
+    if (goals.scored > goals.conceded) return "W";
+    if (goals.scored === goals.conceded) return "D";
+    return "L";
+  });
+
+  const formColors = {
+    W: "#238b57",
+    D: "#a17b32",
+    L: "#a63d48"
+  };
+
+  recentFormContainer.innerHTML = lastFive.length
+    ? `
+      <div style="
+        display:flex;
+        gap:12px;
+        margin:15px 0 25px;
+        flex-wrap:wrap;
+      ">
+        ${lastFive.map((match, index) => {
+          const goals = getGoals(match);
+          const result = formItems[index];
+
+          return `
+            <div style="
+              display:flex;
+              align-items:center;
+              gap:10px;
+              background:rgba(255,255,255,0.05);
+              border:1px solid rgba(255,255,255,0.1);
+              border-radius:10px;
+              padding:12px;
+              flex:1;
+              min-width:110px;
+            ">
+              <span style="
+                background:${formColors[result]};
+                border-radius:7px;
+                padding:8px 11px;
+                font-weight:700;
+              ">${result}</span>
+
+              <div>
+                <div style="font-size:13px;font-weight:700;">
+                  ${goals.scored} : ${goals.conceded}
+                </div>
+                <div class="muted" style="font-size:10px;">
+                  ${new Date(match.utcDate).toLocaleDateString()}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <p class="muted">W — Win · D — Draw · L — Loss</p>
+    `
+    : '<div class="empty">No completed matches available.</div>';
+
+  // HOME VS AWAY
+
+  function calculateVenueStats(venueMatches) {
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    let goalsFor = 0;
+    let goalsAgainst = 0;
+
+    venueMatches.forEach(match => {
+      const goals = getGoals(match);
+
+      goalsFor += goals.scored;
+      goalsAgainst += goals.conceded;
+
+      if (goals.scored > goals.conceded) {
+        wins++;
+      } else if (goals.scored === goals.conceded) {
+        draws++;
+      } else {
+        losses++;
+      }
+    });
+
+    return {
+      played: venueMatches.length,
+      wins,
+      draws,
+      losses,
+      goalsFor,
+      goalsAgainst
+    };
+  }
+
+  const homeMatches = finishedMatches.filter(match =>
+    match.homeTeam?.id === 57
+  );
+
+  const awayMatches = finishedMatches.filter(match =>
+    match.awayTeam?.id === 57
+  );
+
+  const homeStats = calculateVenueStats(homeMatches);
+  const awayStats = calculateVenueStats(awayMatches);
+
+  const rows = [
+    ["Played", "played"],
+    ["Wins", "wins"],
+    ["Draws", "draws"],
+    ["Losses", "losses"],
+    ["Goals For", "goalsFor"],
+    ["Goals Against", "goalsAgainst"]
+  ];
+
+  homeAwayContainer.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>STATISTIC</th>
+            <th>HOME</th>
+            <th>AWAY</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row => `
+            <tr>
+              <td>${row[0]}</td>
+              <td><strong>${homeStats[row[1]]}</strong></td>
+              <td><strong>${awayStats[row[1]]}</strong></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
 function renderArsenalStatistics(matches) {
   const overview = document.getElementById("statistics-overview");
   const premierLeague = document.getElementById("statistics-premier-league");
@@ -898,6 +1126,8 @@ function renderArsenalStatistics(matches) {
     return match.homeTeam?.id === 57 || match.awayTeam?.id === 57;
   });
 
+  renderAdvancedStatistics(arsenalMatches);
+  
   const allStats = calculateStats(arsenalMatches);
 
   const plMatches = arsenalMatches.filter(match =>
