@@ -212,14 +212,21 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
     </div>
 
     <div class="toolbar">
-      <select id="arsenal-competition">
-        <option value="all">All Competitions</option>
-        <option>Premier League</option>
-        <option>UEFA Champions League</option>
-        <option>FA Cup</option>
-        <option>EFL Cup</option>
-      </select>
-    </div>
+  <select id="arsenal-competition">
+    <option value="all">All Competitions</option>
+    <option>Premier League</option>
+    <option>UEFA Champions League</option>
+    <option>FA Cup</option>
+    <option>EFL Cup</option>
+  </select>
+
+  <select id="arsenal-timezone" aria-label="Select time zone">
+    <option value="Asia/Yekaterinburg" selected>Chelyabinsk (UTC+5)</option>
+    <option value="Africa/Kigali">Kigali (UTC+2)</option>
+    <option value="Asia/Shanghai">Beijing (UTC+8)</option>
+    <option value="local">Local time</option>
+  </select>
+</div>
 
     <div class="panel">
       <h3>Fixtures & Results</h3>
