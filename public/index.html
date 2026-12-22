@@ -399,8 +399,14 @@ updateClocks();
     const data = await response.json();
 
     const matches = data.matches || [];
+    const selectedCompetition = document.getElementById("arsenal-competition").value;
 
-    if (matches.length === 0) {
+    const filteredMatches = selectedCompetition === "all"
+      ? matches
+      : matches.filter(match =>
+          match.competition?.name === selectedCompetition
+        );
+    if (filteredMatches.length === 0) {
       container.innerHTML = `
         <div class="empty">
           <strong>No matches found</strong>
@@ -441,7 +447,7 @@ updateClocks();
             </tr>
           </thead>
           <tbody>
-            ${matches.map(match => {
+            ${filteredMatches.map(match => {
               const home = match.homeTeam?.name || "TBC";
               const away = match.awayTeam?.name || "TBC";
               const score = match.score?.fullTime;
@@ -481,6 +487,8 @@ updateClocks();
 loadArsenalMatches();
 
 document.getElementById("arsenal-timezone").addEventListener("change", loadArsenalMatches);
+
+document.getElementById("arsenal-competition").addEventListener("change", loadArsenalMatches);
 
 setInterval(updateClocks,1000);
 </script>
