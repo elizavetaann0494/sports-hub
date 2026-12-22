@@ -261,6 +261,22 @@ tbody tr:hover{
   .panel{padding:17px}
 }
 
+.player-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-photo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #40536a;
+  border: 2px solid var(--line);
+  flex-shrink: 0;
+}  
+  
 </style>
 </head>
 <body>
@@ -1329,6 +1345,23 @@ async function loadPlayerStatistics() {
     );
   }
 
+  function getPlayerPhoto(name) {
+    const photos = {
+      "Bukayo Saka": "223340",
+      "Martin Ødegaard": "184029",
+      "Eberechi Eze": "232413",
+      "Gabriel Magalhães": "226597",
+      "Noni Madueke": "248857",
+      "Bruno Guimarães": "208706"
+    };
+
+    const playerId = photos[name];
+
+    return playerId
+      ? `https://resources.premierleague.com/premierleague/photos/players/250x250/p${playerId}.png`
+      : "";
+  }
+  
   function renderPlayerTable(containerId, players, statistic) {
     const container = document.getElementById(containerId);
 
@@ -1363,7 +1396,17 @@ async function loadPlayerStatistics() {
           <tbody>
             ${sortedPlayers.map(player => `
               <tr>
-                <td><strong>${player.player?.name || "Unknown"}</strong></td>
+                <td>
+                  <div class="player-cell">
+                    <img
+                      class="player-photo"
+                      src="${getPlayerPhoto(player.player?.name)}"
+                      alt=""
+                      onerror="this.style.display='none'"
+                    >
+                    <strong>${player.player?.name || "Unknown"}</strong>
+                  </div>
+                </td>
                 <td>${player[statistic] ?? "—"}</td>
                 <td>${player.playedMatches ?? "—"}</td>
               </tr>
