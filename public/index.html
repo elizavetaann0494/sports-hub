@@ -453,7 +453,8 @@ updateClocks();
       };
 
       container.innerHTML = upcoming.map(match => `
-        <div class="card" style="margin-top:12px">
+        <div class="card" style="margin-top:12px; cursor:pointer"
+            onclick="showSection('arsenal')">
           <div class="card-label">
             ${match.competition?.name || "Football"}
           </div>
@@ -465,9 +466,11 @@ updateClocks();
           <p class="card-desc" style="margin-bottom:0">
             ${formatDate(match.utcDate)}
           </p>
+          <div class="muted" style="font-size:12px; margin-top:8px">
+            View all Arsenal matches →
+          </div>
         </div>
-    `  ).join("");
-
+`      ).join("");
     } catch (error) {
       container.innerHTML = `
         <div class="empty">
