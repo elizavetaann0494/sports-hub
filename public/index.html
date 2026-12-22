@@ -657,6 +657,7 @@ updateClocks();
 
 loadArsenalMatches();
 loadOverviewUpcoming();
+loadPremierLeagueStandings();
 
 const arsenalTimezone = document.getElementById("arsenal-timezone");
 const overviewTimezone = document.getElementById("overview-timezone");
@@ -672,6 +673,7 @@ overviewTimezone.addEventListener("change", () => {
   arsenalTimezone.value = overviewTimezone.value;
   loadArsenalMatches();
   loadOverviewUpcoming();
+  loadPremierLeagueStandings();
 });
 
 document.getElementById("arsenal-competition").addEventListener("change", loadArsenalMatches);
