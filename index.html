@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Sports Hub | Arsenal & Figure Skating</title>
+<style>
+:root {
+  --bg:#0b1220;
+  --panel:#121e30;
+  --panel2:#18263a;
+  --line:#26364b;
+  --text:#edf3fb;
+  --muted:#91a2b8;
+  --accent:#e63946;
+  --blue:#65a9ff;
+  --gold:#e5bd70;
+  --green:#56c99a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;line-height:1.5;
+}
+button,select{font:inherit}
+.topbar{
+  padding:22px 5%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid var(--line);
+  background:#101a2a;gap:15px;flex-wrap:wrap;
+}
+.brand{font-size:21px;font-weight:800;letter-spacing:1.5px}
+.brand span{color:var(--gold)}
+.top-note{color:var(--muted);font-size:12px;letter-spacing:1px}
+.container{max-width:1250px;margin:auto;padding:28px 5% 60px}
+.hero{margin-bottom:26px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px}
+h1{font-size:34px;margin:7px 0}
+.subtitle{color:var(--muted);margin:0}
+.clocks{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;margin:25px 0 30px;
+}
+.clock{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:17px;
+}
+.clock-label{font-size:12px;color:var(--muted)}
+.clock-time{font-size:27px;font-weight:750;margin:5px 0}
+.clock-date{font-size:12px;color:var(--muted)}
+.navigation{
+  display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px;
+  border-bottom:1px solid var(--line);padding-bottom:16px;
+}
+.nav-btn{
+  border:1px solid var(--line);background:var(--panel);
+  color:var(--muted);padding:10px 17px;border-radius:8px;
+  cursor:pointer;font-weight:650;
+}
+.nav-btn.active{background:var(--accent);border-color:var(--accent);color:white}
+.section{display:none}
+.section.active{display:block}
+.section-heading{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;margin-bottom:18px;
+}
+h2{font-size:23px;margin:0}
+h3{font-size:16px;margin:0 0 12px}
+.cards{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:16px;
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:21px;
+}
+.card-label{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:700}
+.card-title{font-size:22px;font-weight:750;margin:9px 0 5px}
+.card-desc{font-size:13px;color:var(--muted);margin:0 0 17px}
+.card-link{
+  border:0;background:var(--panel2);color:var(--text);
+  padding:9px 13px;border-radius:7px;cursor:pointer;
+}
+.card-link:hover{background:#263b57}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:20px;margin-top:17px;
+}
+.status{
+  display:inline-block;padding:4px 9px;border-radius:20px;
+  background:#26364b;color:var(--gold);font-size:11px;font-weight:700;
+}
+.status.pending{color:var(--blue)}
+.muted{color:var(--muted)}
+.empty{
+  text-align:center;padding:35px 15px;color:var(--muted);
+  border:1px dashed var(--line);border-radius:9px;margin-top:13px;
+}
+.empty strong{display:block;color:var(--text);margin-bottom:7px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+select{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);border-radius:7px;
+  padding:9px 12px;max-width:100%;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;letter-spacing:.7px}
+.footer{
+  margin-top:35px;padding-top:20px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12px;display:flex;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+@media(max-width:650px){
+  .container{padding:22px 4% 45px}
+  .topbar{padding:17px 4%}
+  h1{font-size:27px}
+  .clocks{grid-template-columns:1fr;gap:9px}
+  .clock{padding:12px 15px}
+  .clock-time{font-size:23px}
+  .cards{grid-template-columns:1fr}
+  .nav-btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">SPORTS <span>HUB</span></div>
+  <div class="top-note">PERSONAL SPORTS DASHBOARD</div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="eyebrow">YOUR SPORTS. ONE PLACE.</div>
+    <h1>Sports Hub</h1>
+    <p class="subtitle">Arsenal FC & Figure Skating — fixtures, competitions and results.</p>
+  </section>
+
+  <section class="clocks" aria-label="World clocks">
+    <div class="clock">
+      <div class="clock-label">KIGALI · RWANDA (CAT)</div>
+      <div class="clock-time" id="kigali-time">--:--:--</div>
+      <div class="clock-date" id="kigali-date">Loading...</div>
+    </div>
+    <div class="clock">
+      <div class="clock-label">CHELYABINSK · RUSSIA (YEKT)</div>
+      <div class="clock-time" id="chelyabinsk-time">--:--:--</div>
+      <div class="clock-date" id="chelyabinsk-date">Loading...</div>
+    </div>
+    <div class="clock">
+      <div class="clock-label">BEIJING · CHINA (CST)</div>
+      <div class="clock-time" id="beijing-time">--:--:--</div>
+      <div class="clock-date" id="beijing-date">Loading...</div>
+    </div>
+  </section>
+
+  <nav class="navigation" aria-label="Main navigation">
+    <button class="nav-btn active" data-section="overview">Overview</button>
+    <button class="nav-btn" data-section="arsenal">Arsenal FC</button>
+    <button class="nav-btn" data-section="skating">Figure Skating</button>
+  </nav>
+
+  <section id="overview" class="section active">
+    <div class="section-heading">
+      <h2>Overview</h2>
+      <span class="status pending">DATA CONNECTION PENDING</span>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-label">FOOTBALL · ENGLAND</div>
+        <div class="card-title">Arsenal FC</div>
+        <p class="card-desc">Men's First Team · 2026/27 Season</p>
+        <button class="card-link" onclick="showSection('arsenal')">Explore Arsenal →</button>
+      </article>
+      <article class="card">
+        <div class="card-label">WINTER SPORTS</div>
+        <div class="card-title">Figure Skating</div>
+        <p class="card-desc">International & Russian competitions</p>
+        <button class="card-link" onclick="showSection('skating')">Explore Figure Skating →</button>
+      </article>
+    </div>
+
+    <div class="panel">
+      <h3>Upcoming Events</h3>
+      <div class="empty">
+        <strong>No verified events loaded yet</strong>
+        Competition schedules will appear here after data sources are connected.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Dashboard Information</h3>
+      <p class="muted">This is the initial dashboard interface. Live fixtures, competition entries, standings and results have not been connected yet.</p>
+      <p class="muted">All event dates and times will be displayed in Kigali, Chelyabinsk and Beijing time.</p>
+    </div>
+  </section>
+
+  <section id="arsenal" class="section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">FOOTBALL</div>
+        <h2>Arsenal FC</h2>
+      </div>
+      <select id="arsenal-season" aria-label="Select season">
+        <option>2026/27</option>
+        <option>2027/28</option>
+        <option>2028/29</option>
+      </select>
+    </div>
+
+    <div class="toolbar">
+      <select id="arsenal-competition">
+        <option value="all">All Competitions</option>
+        <option>Premier League</option>
+        <option>UEFA Champions League</option>
+        <option>FA Cup</option>
+        <option>EFL Cup</option>
+      </select>
+    </div>
+
+    <div class="panel">
+      <h3>Fixtures & Results</h3>
+      <div class="empty">
+        <strong>Awaiting data connection</strong>
+        Upcoming matches, kick-off times, scores and match status will appear here.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Premier League Table</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>POS</th><th>CLUB</th><th>P</th><th>W</th>
+              <th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="10" class="muted">Standings will appear after the official data source is connected.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>UEFA Champions League</h3>
+      <div class="empty">
+        <strong>Awaiting competition data</strong>
+        League phase, standings, draws and knockout rounds will be displayed here.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Statistics</h3>
+      <div class="empty">Team and player statistics will appear here.</div>
+    </div>
+  </section>
+
+  <section id="skating" class="section">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">WINTER SPORTS</div>
+        <h2>Figure Skating</h2>
+      </div>
+      <span class="status pending">ENTRY STATUS TO BE VERIFIED</span>
+    </div>
+
+    <div class="toolbar">
+      <select id="skating-category">
+        <option value="all">All Disciplines</option>
+        <option>Women Singles</option>
+        <option>Pairs</option>
+        <option>Men Singles</option>
+        <option>Ice Dance</option>
+      </select>
+      <select id="skating-region">
+        <option value="all">All Competitions</option>
+        <option>International</option>
+        <option>Russian Competitions</option>
+      </select>
+    </div>
+
+    <div class="panel">
+      <h3>International Competitions</h3>
+      <div class="empty">
+        <strong>Awaiting official entries</strong>
+        Competitions and confirmed participation by Russian athletes will be tracked here.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Russian Competitions</h3>
+      <div class="empty">
+        <strong>Awaiting calendar data</strong>
+        Russian Championships, Grand Prix of Russia and other domestic events will be listed here.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Women Singles & Pairs</h3>
+      <div class="empty">
+        <strong>No athlete entries loaded yet</strong>
+        Starting orders, short programs, free programs and results will appear here.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Men Singles & Ice Dance</h3>
+      <div class="empty">Competition entries and results will appear here.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Athletes</h3>
+      <div class="empty">
+        Athlete profiles, country, eligibility and participation status will be displayed here.
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>SPORTS HUB · PERSONAL DASHBOARD</span>
+    <span id="last-updated">Interface initialized · Live data not connected</span>
+  </footer>
+
+</main>
+
+<script>
+const timeZones = [
+  {id:"kigali", zone:"Africa/Kigali"},
+  {id:"chelyabinsk", zone:"Asia/Yekaterinburg"},
+  {id:"beijing", zone:"Asia/Shanghai"}
+];
+
+function updateClocks(){
+  const now = new Date();
+
+  timeZones.forEach(item => {
+    const time = new Intl.DateTimeFormat("en-GB", {
+      timeZone:item.zone,
+      hour:"2-digit",
+      minute:"2-digit",
+      second:"2-digit",
+      hour12:false
+    }).format(now);
+
+    const date = new Intl.DateTimeFormat("en-GB", {
+      timeZone:item.zone,
+      weekday:"short",
+      day:"2-digit",
+      month:"short",
+      year:"numeric"
+    }).format(now);
+
+    document.getElementById(item.id+"-time").textContent = time;
+    document.getElementById(item.id+"-date").textContent = date;
+  });
+}
+
+function showSection(sectionId){
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.toggle("active",section.id===sectionId);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active",button.dataset.section===sectionId);
+  });
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click",() => showSection(button.dataset.section));
+});
+
+updateClocks();
+setInterval(updateClocks,1000);
+</script>
+
+</body>
+</html>
