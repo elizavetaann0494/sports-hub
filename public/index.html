@@ -907,7 +907,7 @@ function applyCompetitionView() {
     let isVisible = false;
 
     if (selectedCompetition === "all") {
-      isVisible = true;
+      isVisible = panelType !== "statistics";
     } else if (selectedCompetition === "statistics") {
       isVisible = panelType === "statistics";
     } else {
