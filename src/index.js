@@ -145,6 +145,45 @@ export default {
       });
     }
 
+    
+    // API: Arsenal player statistics
+    if (url.pathname === "/api/arsenal/scorers") {
+      if (!env.FOOTBALL_DATA_TOKEN) {
+        return Response.json(
+          { error: "Football API token is not configured" },
+          { status: 500 }
+        );
+      }
+
+      const competition = url.searchParams.get("competition") || "PL";
+
+      if (!["PL", "CL"].includes(competition)) {
+        return Response.json(
+          { error: "Unsupported competition" },
+          { status: 400 }
+        );
+      }
+
+      const apiUrl = new URL(
+        `https://api.football-data.org/v4/competitions/${competition}/scorers`
+      );
+
+      apiUrl.searchParams.set("season", "2026");
+      apiUrl.searchParams.set("limit", "100");
+
+      const response = await fetch(apiUrl, {
+        headers: {
+          "X-Auth-Token": env.FOOTBALL_DATA_TOKEN
+        }
+      });
+
+      const data = await response.json();
+
+      return Response.json(data, {
+        status: response.status
+      });
+    }
+
     // Serve the website
     return env.ASSETS.fetch(request);
   }
