@@ -560,29 +560,159 @@ updateClocks();
         return;
       }
 
-      container.innerHTML = standings.map(team => `
-        <tr>
-          <td>${team.position}</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px">
-              <img
-                src="${team.team.crest}"
-                alt=""
-                style="width:22px; height:22px; object-fit:contain"
-              >
-              <strong>${team.team.shortName || team.team.name}</strong>
-            </div>
-          </td>
-          <td>${team.playedGames}</td>
-          <td>${team.won}</td>
-          <td>${team.draw}</td>
-          <td>${team.lost}</td>
-          <td>${team.goalsFor}</td>
-          <td>${team.goalsAgainst}</td>
-          <td>${team.goalDifference > 0 ? "+" : ""}${team.goalDifference}</td>
-          <td><strong>${team.points}</strong></td>
-        </tr>
-    `  ).join("");
+      async function loadChampionsLeagueStandings() {
+        const container = document.getElementById("champions-league-standings");
+
+        try {
+          const response = await fetch("/api/champions-league/matches?season=2026");
+
+          if (!response.ok) {
+            throw new Error("API error: " + response.status);
+          }
+
+          const data = await response.json();
+
+          const matches = (data.matches || []).filter(match =>
+            match.stage === "LEAGUE_STAGE" &&
+            match.status === "FINISHED"
+          );
+
+          const teams = {};
+
+          matches.forEach(match => {
+            const home = match.homeTeam;
+            const away = match.awayTeam;
+            const score = match.score?.fullTime;
+
+            if (!home?.id || !away?.id || score?.home == null || score?.away == null) {
+              return;
+            }
+
+            [home, away].forEach(team => {
+              if (!teams[team.id]) {
+                teams[team.id] = {
+                  id: team.id,
+                  name: team.shortName || team.name,
+                  crest: team.crest || "",
+                  played: 0,
+                  won: 0,
+                  draw: 0,
+                  lost: 0,
+                  gf: 0,
+                  ga: 0,
+                  points: 0
+                };
+              }
+            });
+
+            const h = teams[home.id];
+            const a = teams[away.id];
+
+            h.played++;
+            a.played++;
+
+            h.gf += score.home;
+            h.ga += score.away;
+
+            a.gf += score.away;
+            a.ga += score.home;
+
+            if (score.home > score.away) {
+              h.won++;
+              h.points += 3;
+              a.lost++;
+            } else if (score.home < score.away) {
+              a.won++;
+              a.points += 3;
+              h.lost++;
+            } else {
+              h.draw++;
+              a.draw++;
+              h.points++;
+              a.points++;
+            }
+          });
+
+          const standings = Object.values(teams).sort((a, b) =>
+            b.points - a.points ||
+            (b.gf - b.ga) - (a.gf - a.ga) ||
+            b.gf - a.gf ||
+            b.won - a.won ||
+            a.name.localeCompare(b.name)
+          );
+
+          if (standings.length === 0) {
+            container.innerHTML = `
+              <tr>
+                <td colspan="10" class="muted">
+                No completed league phase matches available.
+                </td>
+              </tr>`;
+            return;
+          }
+
+          container.innerHTML = standings.map((team, index) => {
+            const goalDifference = team.gf - team.ga;
+
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:8px">
+                    ${team.crest ? `
+                      <img
+                        src="${team.crest}"
+                        alt=""
+                        style="width:22px; height:22px; object-fit:contain"
+                      >
+              `       : ""}
+                    <strong>${team.name}</strong>
+                  </div>
+                </td>
+                <td>${team.played}</td>
+                <td>${team.won}</td>
+                <td>${team.draw}</td>
+                <td>${team.lost}</td>
+                <td>${team.gf}</td>
+                <td>${team.ga}</td>
+                <td>${goalDifference > 0 ? "+" : ""}${goalDifference}</td>
+                <td><strong>${team.points}</strong></td>
+              </tr>`;
+          }).join("");
+
+        } catch (error) {
+          container.innerHTML = `
+            <tr>
+              <td colspan="10" class="muted">
+                Unable to load Champions League standings.
+              </td>
+            </tr>`;
+          console.error(error);
+        }
+      }
+            container.innerHTML = standings.map(team => `
+              <tr>
+                <td>${team.position}</td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:8px">
+                    <img
+                      src="${team.team.crest}"
+                      alt=""
+                      style="width:22px; height:22px; object-fit:contain"
+                    >
+                    <strong>${team.team.shortName || team.team.name}</strong>
+                  </div>
+                </td>
+                <td>${team.playedGames}</td>
+                <td>${team.won}</td>
+                <td>${team.draw}</td>
+                <td>${team.lost}</td>
+                <td>${team.goalsFor}</td>
+                <td>${team.goalsAgainst}</td>
+                <td>${team.goalDifference > 0 ? "+" : ""}${team.goalDifference}</td>
+                <td><strong>${team.points}</strong></td>
+              </tr>
+    `        ).join("");
 
     } catch (error) {
       container.innerHTML = `
