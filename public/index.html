@@ -250,22 +250,37 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
       </div>
     </div>
 
+    
     <div class="panel">
       <h3>Premier League Table</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>POS</th><th>CLUB</th><th>P</th><th>W</th>
-              <th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
+              <th>POS</th>
+              <th>CLUB</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>PTS</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td colspan="10" class="muted">Standings will appear after the official data source is connected.</td></tr>
+          <tbody id="standings-table">
+            <tr>
+              <td colspan="10" class="muted">
+                Loading Premier League standings...
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
+      <p class="muted">Season 2026/27 · Source: football-data.org</p>
     </div>
+
 
     <div class="panel">
       <h3>UEFA Champions League</h3>
