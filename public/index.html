@@ -329,11 +329,22 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
   </div>
 </div>
 
-    <div class="panel" data-competition="statistics">
-      <h3>Statistics</h3>
-      <div class="empty">Team and player statistics will appear here.</div>
+    
+  <div class="panel" data-competition="statistics">
+    <h3>Arsenal FC — Team Statistics</h3>
+
+    <div id="statistics-overview" class="stats-grid">
+      <div class="empty">Loading statistics...</div>
     </div>
+
+    <h3>Premier League</h3>
+    <div id="statistics-premier-league" class="stats-grid"></div>
+
+    <h3>UEFA Champions League</h3>
+    <div id="statistics-champions-league" class="stats-grid"></div>
+  </div>
   </section>
+
 
   <section id="skating" class="section">
     <div class="section-heading">
@@ -768,6 +779,121 @@ async function loadChampionsLeagueStandings() {
 
 // ARSENAL FIXTURES & RESULTS
 
+
+function renderArsenalStatistics(matches) {
+  const overview = document.getElementById("statistics-overview");
+  const premierLeague = document.getElementById("statistics-premier-league");
+  const championsLeague = document.getElementById("statistics-champions-league");
+
+  if (!overview || !premierLeague || !championsLeague) return;
+
+  function calculateStats(competitionMatches) {
+    const finishedMatches = competitionMatches.filter(match => {
+      return match.status === "FINISHED" && match.score?.fullTime;
+    });
+
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    let goalsFor = 0;
+    let goalsAgainst = 0;
+
+    finishedMatches.forEach(match => {
+      const isArsenalHome = match.homeTeam?.id === 57;
+
+      const arsenalGoals = isArsenalHome
+        ? match.score.fullTime.home
+        : match.score.fullTime.away;
+
+      const opponentGoals = isArsenalHome
+        ? match.score.fullTime.away
+        : match.score.fullTime.home;
+
+      if (arsenalGoals == null || opponentGoals == null) return;
+
+      goalsFor += arsenalGoals;
+      goalsAgainst += opponentGoals;
+
+      if (arsenalGoals > opponentGoals) {
+        wins++;
+      } else if (arsenalGoals === opponentGoals) {
+        draws++;
+      } else {
+        losses++;
+      }
+    });
+
+    const played = wins + draws + losses;
+
+    return {
+      played,
+      wins,
+      draws,
+      losses,
+      goalsFor,
+      goalsAgainst,
+      winRate: played
+        ? Math.round((wins / played) * 100)
+        : 0
+    };
+  }
+
+  function renderStats(container, stats) {
+    const items = [
+      ["Played", stats.played],
+      ["Wins", stats.wins],
+      ["Draws", stats.draws],
+      ["Losses", stats.losses],
+      ["Goals For", stats.goalsFor],
+      ["Goals Against", stats.goalsAgainst],
+      ["Win Rate", stats.winRate + "%"]
+    ];
+
+    container.innerHTML = `
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+        gap:12px;
+        margin:15px 0 25px;
+      ">
+        ${items.map(item => `
+          <div style="
+            background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:10px;
+            padding:16px;
+          ">
+            <div class="muted" style="font-size:12px;">
+              ${item[0]}
+            </div>
+            <div style="font-size:25px;font-weight:700;margin-top:8px;">
+              ${item[1]}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  const arsenalMatches = matches.filter(match => {
+    return match.homeTeam?.id === 57 || match.awayTeam?.id === 57;
+  });
+
+  const allStats = calculateStats(arsenalMatches);
+
+  const plMatches = arsenalMatches.filter(match =>
+    match.competition?.name === "Premier League"
+  );
+
+  const clMatches = arsenalMatches.filter(match =>
+    match.competition?.name === "UEFA Champions League"
+  );
+
+  renderStats(overview, allStats);
+  renderStats(premierLeague, calculateStats(plMatches));
+  renderStats(championsLeague, calculateStats(clMatches));
+}
+
 async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
 
@@ -781,7 +907,8 @@ async function loadArsenalMatches() {
     const data = await response.json();
 
     const matches = data.matches || [];
-
+    renderArsenalStatistics(matches);
+    
     const selectedCompetition =
       document.getElementById("arsenal-competition").value;
 
