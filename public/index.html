@@ -690,40 +690,6 @@ updateClocks();
           console.error(error);
         }
       }
-            container.innerHTML = standings.map(team => `
-              <tr>
-                <td>${team.position}</td>
-                <td>
-                  <div style="display:flex; align-items:center; gap:8px">
-                    <img
-                      src="${team.team.crest}"
-                      alt=""
-                      style="width:22px; height:22px; object-fit:contain"
-                    >
-                    <strong>${team.team.shortName || team.team.name}</strong>
-                  </div>
-                </td>
-                <td>${team.playedGames}</td>
-                <td>${team.won}</td>
-                <td>${team.draw}</td>
-                <td>${team.lost}</td>
-                <td>${team.goalsFor}</td>
-                <td>${team.goalsAgainst}</td>
-                <td>${team.goalDifference > 0 ? "+" : ""}${team.goalDifference}</td>
-                <td><strong>${team.points}</strong></td>
-              </tr>
-    `        ).join("");
-
-    } catch (error) {
-      container.innerHTML = `
-        <tr>
-          <td colspan="10" class="muted">
-            Unable to load Premier League standings.
-          </td>
-        </tr>`;
-      console.error(error);
-    }
-  }
 
   async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
