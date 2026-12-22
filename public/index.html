@@ -6,111 +6,249 @@
 <meta name="theme-color" content="#101827">
 <title>Sports Hub | Arsenal & Figure Skating</title>
 <style>
+
 :root {
-  --bg:#0b1220;
-  --panel:#121e30;
-  --panel2:#18263a;
-  --line:#26364b;
-  --text:#edf3fb;
-  --muted:#91a2b8;
-  --accent:#e63946;
-  --blue:#65a9ff;
-  --gold:#e5bd70;
-  --green:#56c99a;
+  --bg:#1b2b40;
+  --panel:#293e57;
+  --panel2:#354d68;
+  --line:#4b617a;
+  --text:#f5f7fb;
+  --muted:#c0ccda;
+  --accent:#ed3948;
+  --blue:#91c5ff;
+  --gold:#f0cc80;
+  --green:#65d5a5;
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,Arial,sans-serif;line-height:1.5;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  line-height:1.5;
 }
+
 button,select{font:inherit}
+
 .topbar{
-  padding:22px 5%;display:flex;justify-content:space-between;
-  align-items:center;border-bottom:1px solid var(--line);
-  background:#101a2a;gap:15px;flex-wrap:wrap;
+  padding:22px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  background:#243850;
+  gap:15px;
+  flex-wrap:wrap;
 }
+
 .brand{font-size:21px;font-weight:800;letter-spacing:1.5px}
 .brand span{color:var(--gold)}
 .top-note{color:var(--muted);font-size:12px;letter-spacing:1px}
+
 .container{max-width:1250px;margin:auto;padding:28px 5% 60px}
 .hero{margin-bottom:26px}
 .eyebrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px}
 h1{font-size:34px;margin:7px 0}
 .subtitle{color:var(--muted);margin:0}
+
 .clocks{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:14px;margin:25px 0 30px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin:25px 0 30px;
 }
+
 .clock{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;padding:17px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:19px;
+  box-shadow:0 5px 15px rgba(0,0,0,.12);
 }
+
 .clock-label{font-size:12px;color:var(--muted)}
 .clock-time{font-size:27px;font-weight:750;margin:5px 0}
 .clock-date{font-size:12px;color:var(--muted)}
+
 .navigation{
-  display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px;
-  border-bottom:1px solid var(--line);padding-bottom:16px;
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;
 }
+
 .nav-btn{
-  border:1px solid var(--line);background:var(--panel);
-  color:var(--muted);padding:10px 17px;border-radius:8px;
-  cursor:pointer;font-weight:650;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  padding:10px 17px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:650;
 }
-.nav-btn.active{background:var(--accent);border-color:var(--accent);color:white}
+
+.nav-btn.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:white;
+}
+
 .section{display:none}
 .section.active{display:block}
+
 .section-heading{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;flex-wrap:wrap;margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:24px;
 }
+
 h2{font-size:23px;margin:0}
-h3{font-size:16px;margin:0 0 12px}
+h3{font-size:17px;margin:30px 0 16px}
+
 .cards{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:16px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
 }
+
 .card{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:13px;padding:21px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:23px;
+  box-shadow:0 5px 15px rgba(0,0,0,.12);
 }
+
 .card-label{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:700}
 .card-title{font-size:22px;font-weight:750;margin:9px 0 5px}
 .card-desc{font-size:13px;color:var(--muted);margin:0 0 17px}
+
 .card-link{
-  border:0;background:var(--panel2);color:var(--text);
-  padding:9px 13px;border-radius:7px;cursor:pointer;
+  border:0;
+  background:var(--panel2);
+  color:var(--text);
+  padding:9px 13px;
+  border-radius:7px;
+  cursor:pointer;
 }
-.card-link:hover{background:#263b57}
+
+.card-link:hover{background:#405b79}
+
 .panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:13px;padding:20px;margin-top:17px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:25px;
+  margin-top:23px;
+  box-shadow:0 6px 18px rgba(0,0,0,.13);
 }
+
 .status{
-  display:inline-block;padding:4px 9px;border-radius:20px;
-  background:#26364b;color:var(--gold);font-size:11px;font-weight:700;
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  background:#40536a;
+  color:var(--gold);
+  font-size:11px;
+  font-weight:700;
 }
+
 .status.pending{color:var(--blue)}
 .muted{color:var(--muted)}
+
 .empty{
-  text-align:center;padding:35px 15px;color:var(--muted);
-  border:1px dashed var(--line);border-radius:9px;margin-top:13px;
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  border:1px dashed var(--line);
+  border-radius:9px;
+  margin-top:13px;
 }
+
 .empty strong{display:block;color:var(--text);margin-bottom:7px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+
 select{
-  background:var(--panel2);color:var(--text);
-  border:1px solid var(--line);border-radius:7px;
-  padding:9px 12px;max-width:100%;
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:9px 12px;
+  max-width:100%;
 }
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:11px;letter-spacing:.7px}
+
+.table-wrap{
+  overflow-x:auto;
+  border-radius:9px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+  font-size:13px;
+  background:rgba(255,255,255,.025);
+}
+
+th,td{
+  text-align:left;
+  padding:14px 12px;
+  border-bottom:1px solid var(--line);
+}
+
+th{
+  color:var(--blue);
+  font-size:11px;
+  letter-spacing:.7px;
+  background:rgba(255,255,255,.045);
+}
+
+tbody tr:hover{
+  background:rgba(255,255,255,.055);
+}
+
 .footer{
-  margin-top:35px;padding-top:20px;border-top:1px solid var(--line);
-  color:var(--muted);font-size:12px;display:flex;
-  justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:40px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
 }
+
+/* Statistics spacing */
+
+[data-competition="statistics"] h3{
+  margin-top:38px;
+  margin-bottom:18px;
+}
+
+[data-competition="statistics"] h3:first-of-type{
+  margin-top:12px;
+}
+
+[data-competition="statistics"] .stats-grid{
+  margin-bottom:30px;
+}
+
+[data-competition="statistics"] > div[id$="top-scorers"],
+[data-competition="statistics"] > div[id$="top-assists"],
+[data-competition="statistics"] > div[id="statistics-clean-sheets"],
+[data-competition="statistics"] > div[id="statistics-recent-form"],
+[data-competition="statistics"] > div[id="statistics-home-away"]{
+  margin-bottom:30px;
+}
+
 @media(max-width:650px){
   .container{padding:22px 4% 45px}
   .topbar{padding:17px 4%}
@@ -120,7 +258,9 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
   .clock-time{font-size:23px}
   .cards{grid-template-columns:1fr}
   .nav-btn{flex:1}
+  .panel{padding:17px}
 }
+
 </style>
 </head>
 <body>
