@@ -185,13 +185,23 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
 
     <div class="panel">
       <h3>Upcoming Events</h3>
-      <div id="overview-upcoming">
-        <div class="empty">
-          <strong>Loading upcoming events...</strong>
-          Fetching the latest Arsenal fixtures.
-        </div>
+
+      <div class="toolbar">
+        <select id="overview-timezone" aria-label="Select time zone">
+          <option value="Asia/Yekaterinburg" selected>Chelyabinsk (UTC+5)</option>
+          <option value="Africa/Kigali">Kigali (UTC+2)</option>
+          <option value="Asia/Shanghai">Beijing (UTC+8)</option>
+          <option value="local">Local time</option>
+        </select>
       </div>
+
+  <div id="overview-upcoming">
+    <div class="empty">
+      <strong>Loading upcoming events...</strong>
+      Fetching the latest Arsenal fixtures.
     </div>
+  </div>
+</div>
 
     <div class="panel">
       <h3>Dashboard Information</h3>
@@ -568,7 +578,17 @@ updateClocks();
 loadArsenalMatches();
 loadOverviewUpcoming();
 
-document.getElementById("arsenal-timezone").addEventListener("change", () => {
+const arsenalTimezone = document.getElementById("arsenal-timezone");
+const overviewTimezone = document.getElementById("overview-timezone");
+
+arsenalTimezone.addEventListener("change", () => {
+  overviewTimezone.value = arsenalTimezone.value;
+  loadArsenalMatches();
+  loadOverviewUpcoming();
+});
+
+overviewTimezone.addEventListener("change", () => {
+  arsenalTimezone.value = overviewTimezone.value;
   loadArsenalMatches();
   loadOverviewUpcoming();
 });
