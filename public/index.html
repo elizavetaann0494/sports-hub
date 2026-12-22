@@ -388,6 +388,83 @@ document.querySelectorAll(".nav-btn").forEach(button => {
 });
 
 updateClocks();
+  async function loadOverviewUpcoming() {
+    const container = document.getElementById("overview-upcoming");
+
+    try {
+      const response = await fetch("/api/arsenal/matches?season=2026");
+
+      if (!response.ok) {
+        throw new Error("API error: " + response.status);
+      }
+
+      const data = await response.json();
+      const now = new Date();
+
+      const upcoming = (data.matches || [])
+        .filter(match =>
+          new Date(match.utcDate) > now &&
+          ["SCHEDULED", "TIMED"].includes(match.status)
+        )
+        .sort((a, b) =>
+          new Date(a.utcDate) - new Date(b.utcDate)
+        )
+        .slice(0, 5);
+
+      if (upcoming.length === 0) {
+        container.innerHTML = `
+          <div class="empty">
+            <strong>No upcoming Arsenal matches</strong>
+            No scheduled matches are currently available.
+          </div>`;
+        return;
+      }
+
+      const formatDate = date => {
+        const selectedZone = document.getElementById("arsenal-timezone").value;
+
+        const options = {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        };
+
+        if (selectedZone !== "local") {
+          options.timeZone = selectedZone;
+        }
+
+        return new Intl.DateTimeFormat("en-GB", options)
+          .format(new Date(date));
+      };
+
+      container.innerHTML = upcoming.map(match => `
+        <div class="card" style="margin-top:12px">
+          <div class="card-label">
+            ${match.competition?.name || "Football"}
+          </div>
+          <div class="card-title" style="font-size:17px">
+            ${match.homeTeam?.name || "TBC"}
+            <span class="muted"> vs </span>
+            ${match.awayTeam?.name || "TBC"}
+          </div>
+          <p class="card-desc" style="margin-bottom:0">
+            ${formatDate(match.utcDate)}
+          </p>
+        </div>
+    `  ).join("");
+
+    } catch (error) {
+      container.innerHTML = `
+        <div class="empty">
+          <strong>Unable to load upcoming events</strong>
+          Please try again later.
+        </div>`;
+      console.error(error);
+    }
+  }
   async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
 
@@ -487,8 +564,12 @@ updateClocks();
 }
 
 loadArsenalMatches();
+loadOverviewUpcoming();
 
-document.getElementById("arsenal-timezone").addEventListener("change", loadArsenalMatches);
+document.getElementById("arsenal-timezone").addEventListener("change", () => {
+  loadArsenalMatches();
+  loadOverviewUpcoming();
+});
 
 document.getElementById("arsenal-competition").addEventListener("change", loadArsenalMatches);
 
