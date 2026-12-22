@@ -905,6 +905,90 @@ function renderArsenalStatistics(matches) {
   renderStats(championsLeague, calculateStats(clMatches));
 }
 
+async function loadPlayerStatistics() {
+  async function loadCompetitionScorers(competition) {
+    const response = await fetch(
+      `/api/arsenal/scorers?competition=${competition}`
+    );
+
+    if (!response.ok) {
+      throw new Error("API error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    return (data.scorers || []).filter(player =>
+      player.team?.id === 57
+    );
+  }
+
+  function renderPlayerTable(containerId, players, statistic) {
+    const container = document.getElementById(containerId);
+
+    if (!container) return;
+
+    const sortedPlayers = [...players].sort((a, b) => {
+      const aValue = a[statistic] ?? -1;
+      const bValue = b[statistic] ?? -1;
+
+      if (bValue !== aValue) return bValue - aValue;
+
+      return (b.goals ?? 0) - (a.goals ?? 0);
+    });
+
+    if (sortedPlayers.length === 0) {
+      container.innerHTML = `
+        <div class="empty">No player statistics available.</div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PLAYER</th>
+              <th>${statistic === "goals" ? "GOALS" : "ASSISTS"}</th>
+              <th>MATCHES</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedPlayers.map(player => `
+              <tr>
+                <td><strong>${player.player?.name || "Unknown"}</strong></td>
+                <td>${player[statistic] ?? "—"}</td>
+                <td>${player.playedMatches ?? "—"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function loadAndRender(competition, scorersId, assistsId) {
+    try {
+      const players = await loadCompetitionScorers(competition);
+
+      renderPlayerTable(scorersId, players, "goals");
+      renderPlayerTable(assistsId, players, "assists");
+    } catch (error) {
+      console.error(competition + " player statistics:", error);
+
+      document.getElementById(scorersId).innerHTML =
+        '<div class="empty">Unable to load player statistics.</div>';
+
+      document.getElementById(assistsId).innerHTML =
+        '<div class="empty">Unable to load player statistics.</div>';
+    }
+  }
+
+  await Promise.all([
+    loadAndRender("PL", "pl-top-scorers", "pl-top-assists"),
+    loadAndRender("CL", "cl-top-scorers", "cl-top-assists")
+  ]);
+}  
 async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
 
@@ -1008,7 +1092,7 @@ loadArsenalMatches();
 loadOverviewUpcoming();
 loadPremierLeagueStandings();
 loadChampionsLeagueStandings();
-
+loadPlayerStatistics();
 
 // TIME ZONE SELECTORS
 
@@ -1021,6 +1105,9 @@ if (arsenalTimezone && overviewTimezone) {
 
     loadArsenalMatches();
     loadOverviewUpcoming();
+    loadPremierLeagueStandings();
+    loadChampionsLeagueStandings();
+    loadPlayerStatistics();
   });
 
   overviewTimezone.addEventListener("change", () => {
@@ -1028,6 +1115,9 @@ if (arsenalTimezone && overviewTimezone) {
 
     loadArsenalMatches();
     loadOverviewUpcoming();
+    loadPremierLeagueStandings();
+    loadChampionsLeagueStandings();
+    loadPlayerStatistics();
   });
 }
 
