@@ -895,14 +895,40 @@ if (arsenalTimezone && overviewTimezone) {
 
 
 // COMPETITION FILTER
+function applyCompetitionView() {
+  const selectedCompetition =
+    document.getElementById("arsenal-competition").value;
 
+  const panels = document.querySelectorAll("[data-competition]");
+
+  panels.forEach(panel => {
+    const panelType = panel.dataset.competition;
+
+    let isVisible = false;
+
+    if (selectedCompetition === "all") {
+      isVisible = true;
+    } else if (selectedCompetition === "statistics") {
+      isVisible = panelType === "statistics";
+    } else {
+      isVisible =
+        panelType === "matches" ||
+        panelType === selectedCompetition;
+    }
+
+    panel.style.display = isVisible ? "" : "none";
+  });
+}
+  
 const competitionSelect = document.getElementById("arsenal-competition");
 
 if (competitionSelect) {
-  competitionSelect.addEventListener(
-    "change",
-    loadArsenalMatches
-  );
+  competitionSelect.addEventListener("change", () => {
+    applyCompetitionView();
+    loadArsenalMatches();
+  });
+
+  applyCompetitionView();
 }
 
 
