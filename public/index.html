@@ -402,296 +402,372 @@ th{color:var(--muted);font-size:11px;letter-spacing:.7px}
 
 </main>
 
+
 <script>
 const timeZones = [
-  {id:"kigali", zone:"Africa/Kigali"},
-  {id:"chelyabinsk", zone:"Asia/Yekaterinburg"},
-  {id:"beijing", zone:"Asia/Shanghai"}
+  { id: "kigali", zone: "Africa/Kigali" },
+  { id: "chelyabinsk", zone: "Asia/Yekaterinburg" },
+  { id: "beijing", zone: "Asia/Shanghai" }
 ];
 
-function updateClocks(){
+function updateClocks() {
   const now = new Date();
 
   timeZones.forEach(item => {
     const time = new Intl.DateTimeFormat("en-GB", {
-      timeZone:item.zone,
-      hour:"2-digit",
-      minute:"2-digit",
-      second:"2-digit",
-      hour12:false
+      timeZone: item.zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
     }).format(now);
 
     const date = new Intl.DateTimeFormat("en-GB", {
-      timeZone:item.zone,
-      weekday:"short",
-      day:"2-digit",
-      month:"short",
-      year:"numeric"
+      timeZone: item.zone,
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
     }).format(now);
 
-    document.getElementById(item.id+"-time").textContent = time;
-    document.getElementById(item.id+"-date").textContent = date;
+    document.getElementById(item.id + "-time").textContent = time;
+    document.getElementById(item.id + "-date").textContent = date;
   });
 }
 
-function showSection(sectionId){
+
+// NAVIGATION
+
+function showSection(sectionId) {
   document.querySelectorAll(".section").forEach(section => {
-    section.classList.toggle("active",section.id===sectionId);
+    section.classList.toggle("active", section.id === sectionId);
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active",button.dataset.section===sectionId);
+    button.classList.toggle(
+      "active",
+      button.dataset.section === sectionId
+    );
   });
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click",() => showSection(button.dataset.section));
+  button.addEventListener("click", () => {
+    showSection(button.dataset.section);
+  });
 });
 
-updateClocks();
-  async function loadOverviewUpcoming() {
-    console.log("Overview function started");
-    
-    const container = document.getElementById("overview-upcoming");
 
-    try {
-      const response = await fetch("/api/arsenal/matches?season=2026");
+// DATE FORMAT
 
-      if (!response.ok) {
-        throw new Error("API error: " + response.status);
-      }
+function formatMatchDate(date) {
+  const timezoneSelect = document.getElementById("arsenal-timezone");
+  const selectedZone = timezoneSelect ? timezoneSelect.value : "local";
 
-      const data = await response.json();
-      const now = new Date();
+  const options = {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  };
 
-      const upcoming = (data.matches || [])
-        .filter(match =>
-          new Date(match.utcDate) > now &&
-          ["SCHEDULED", "TIMED"].includes(match.status)
-        )
-        .sort((a, b) =>
-          new Date(a.utcDate) - new Date(b.utcDate)
-        )
-        .slice(0, 5);
+  if (selectedZone !== "local") {
+    options.timeZone = selectedZone;
+  }
 
-      if (upcoming.length === 0) {
-        container.innerHTML = `
-          <div class="empty">
-            <strong>No upcoming Arsenal matches</strong>
-            No scheduled matches are currently available.
-          </div>`;
-        return;
-      }
+  return new Intl.DateTimeFormat("en-GB", options)
+    .format(new Date(date));
+}
 
-      const formatDate = date => {
-        const selectedZone = document.getElementById("arsenal-timezone").value;
 
-        const options = {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        };
+// OVERVIEW — UPCOMING EVENTS
 
-        if (selectedZone !== "local") {
-          options.timeZone = selectedZone;
-        }
+async function loadOverviewUpcoming() {
+  const container = document.getElementById("overview-upcoming");
 
-        return new Intl.DateTimeFormat("en-GB", options)
-          .format(new Date(date));
-      };
+  try {
+    const response = await fetch("/api/arsenal/matches?season=2026");
 
-      container.innerHTML = upcoming.map(match => `
-        <div class="card" style="margin-top:12px; cursor:pointer"
-            onclick="showSection('arsenal')">
-          <div class="card-label">
-            ${match.competition?.name || "Football"}
-          </div>
-          <div class="card-title" style="font-size:17px">
-            ${match.homeTeam?.name || "TBC"}
-            <span class="muted"> vs </span>
-            ${match.awayTeam?.name || "TBC"}
-          </div>
-          <p class="card-desc" style="margin-bottom:0">
-            ${formatDate(match.utcDate)}
-          </p>
-          <div class="muted" style="font-size:12px; margin-top:8px">
-            View all Arsenal matches →
-          </div>
-        </div>
-`      ).join("");
-    } catch (error) {
+    if (!response.ok) {
+      throw new Error("API error: " + response.status);
+    }
+
+    const data = await response.json();
+    const now = new Date();
+
+    const upcoming = (data.matches || [])
+      .filter(match =>
+        new Date(match.utcDate) > now &&
+        ["SCHEDULED", "TIMED"].includes(match.status)
+      )
+      .sort((a, b) =>
+        new Date(a.utcDate) - new Date(b.utcDate)
+      )
+      .slice(0, 5);
+
+    if (upcoming.length === 0) {
       container.innerHTML = `
         <div class="empty">
-          <strong>Unable to load upcoming events</strong>
-          Please try again later.
+          <strong>No upcoming Arsenal matches</strong>
+          No scheduled matches are currently available.
         </div>`;
-      console.error(error);
+      return;
     }
+
+    container.innerHTML = upcoming.map(match => `
+      <div class="card"
+           style="margin-top:12px; cursor:pointer"
+           onclick="showSection('arsenal')">
+
+        <div class="card-label">
+          ${match.competition?.name || "Football"}
+        </div>
+
+        <div class="card-title" style="font-size:17px">
+          ${match.homeTeam?.name || "TBC"}
+          <span class="muted"> vs </span>
+          ${match.awayTeam?.name || "TBC"}
+        </div>
+
+        <p class="card-desc" style="margin-bottom:0">
+          ${formatMatchDate(match.utcDate)}
+        </p>
+
+        <div class="muted" style="font-size:12px; margin-top:8px">
+          View all Arsenal matches →
+        </div>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    container.innerHTML = `
+      <div class="empty">
+        <strong>Unable to load upcoming events</strong>
+        Please try again later.
+      </div>`;
+    console.error(error);
   }
-  
-  async function loadPremierLeagueStandings() {
-    const container = document.getElementById("standings-table");
+}
 
-    try {
-      const response = await fetch("/api/arsenal/standings?season=2026");
 
-      if (!response.ok) {
-        throw new Error("API error: " + response.status);
-      }
+// PREMIER LEAGUE STANDINGS
 
-      const data = await response.json();
+async function loadPremierLeagueStandings() {
+  const container = document.getElementById("standings-table");
 
-      const standings = data.standings?.find(
-        item => item.type === "TOTAL"
-      )?.table || [];
+  try {
+    const response = await fetch("/api/arsenal/standings?season=2026");
 
-      if (standings.length === 0) {
-        container.innerHTML = `
-          <tr>
-            <td colspan="10" class="muted">
-              No standings available.
-            </td>
-          </tr>`;
+    if (!response.ok) {
+      throw new Error("API error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    const standings = data.standings?.find(
+      item => item.type === "TOTAL"
+    )?.table || [];
+
+    if (standings.length === 0) {
+      container.innerHTML = `
+        <tr>
+          <td colspan="10" class="muted">
+            No standings available.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    container.innerHTML = standings.map(team => `
+      <tr>
+        <td>${team.position}</td>
+
+        <td>
+          <div style="display:flex; align-items:center; gap:8px">
+            <img
+              src="${team.team.crest}"
+              alt=""
+              style="width:22px; height:22px; object-fit:contain"
+            >
+            <strong>${team.team.shortName || team.team.name}</strong>
+          </div>
+        </td>
+
+        <td>${team.playedGames}</td>
+        <td>${team.won}</td>
+        <td>${team.draw}</td>
+        <td>${team.lost}</td>
+        <td>${team.goalsFor}</td>
+        <td>${team.goalsAgainst}</td>
+        <td>${team.goalDifference > 0 ? "+" : ""}${team.goalDifference}</td>
+        <td><strong>${team.points}</strong></td>
+      </tr>
+    `).join("");
+
+  } catch (error) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="10" class="muted">
+          Unable to load Premier League standings.
+        </td>
+      </tr>`;
+    console.error(error);
+  }
+}
+
+
+// UEFA CHAMPIONS LEAGUE STANDINGS
+
+async function loadChampionsLeagueStandings() {
+  const container = document.getElementById("champions-league-standings");
+
+  try {
+    const response = await fetch(
+      "/api/champions-league/matches?season=2026"
+    );
+
+    if (!response.ok) {
+      throw new Error("API error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    const matches = (data.matches || []).filter(match =>
+      match.stage === "LEAGUE_STAGE" &&
+      match.status === "FINISHED"
+    );
+
+    const teams = {};
+
+    matches.forEach(match => {
+      const home = match.homeTeam;
+      const away = match.awayTeam;
+      const score = match.score?.fullTime;
+
+      if (
+        !home?.id ||
+        !away?.id ||
+        score?.home == null ||
+        score?.away == null
+      ) {
         return;
       }
 
-      async function loadChampionsLeagueStandings() {
-        const container = document.getElementById("champions-league-standings");
-
-        try {
-          const response = await fetch("/api/champions-league/matches?season=2026");
-
-          if (!response.ok) {
-            throw new Error("API error: " + response.status);
-          }
-
-          const data = await response.json();
-
-          const matches = (data.matches || []).filter(match =>
-            match.stage === "LEAGUE_STAGE" &&
-            match.status === "FINISHED"
-          );
-
-          const teams = {};
-
-          matches.forEach(match => {
-            const home = match.homeTeam;
-            const away = match.awayTeam;
-            const score = match.score?.fullTime;
-
-            if (!home?.id || !away?.id || score?.home == null || score?.away == null) {
-              return;
-            }
-
-            [home, away].forEach(team => {
-              if (!teams[team.id]) {
-                teams[team.id] = {
-                  id: team.id,
-                  name: team.shortName || team.name,
-                  crest: team.crest || "",
-                  played: 0,
-                  won: 0,
-                  draw: 0,
-                  lost: 0,
-                  gf: 0,
-                  ga: 0,
-                  points: 0
-                };
-              }
-            });
-
-            const h = teams[home.id];
-            const a = teams[away.id];
-
-            h.played++;
-            a.played++;
-
-            h.gf += score.home;
-            h.ga += score.away;
-
-            a.gf += score.away;
-            a.ga += score.home;
-
-            if (score.home > score.away) {
-              h.won++;
-              h.points += 3;
-              a.lost++;
-            } else if (score.home < score.away) {
-              a.won++;
-              a.points += 3;
-              h.lost++;
-            } else {
-              h.draw++;
-              a.draw++;
-              h.points++;
-              a.points++;
-            }
-          });
-
-          const standings = Object.values(teams).sort((a, b) =>
-            b.points - a.points ||
-            (b.gf - b.ga) - (a.gf - a.ga) ||
-            b.gf - a.gf ||
-            b.won - a.won ||
-            a.name.localeCompare(b.name)
-          );
-
-          if (standings.length === 0) {
-            container.innerHTML = `
-              <tr>
-                <td colspan="10" class="muted">
-                No completed league phase matches available.
-                </td>
-              </tr>`;
-            return;
-          }
-
-          container.innerHTML = standings.map((team, index) => {
-            const goalDifference = team.gf - team.ga;
-
-            return `
-              <tr>
-                <td>${index + 1}</td>
-                <td>
-                  <div style="display:flex; align-items:center; gap:8px">
-                    ${team.crest ? `
-                      <img
-                        src="${team.crest}"
-                        alt=""
-                        style="width:22px; height:22px; object-fit:contain"
-                      >
-              `       : ""}
-                    <strong>${team.name}</strong>
-                  </div>
-                </td>
-                <td>${team.played}</td>
-                <td>${team.won}</td>
-                <td>${team.draw}</td>
-                <td>${team.lost}</td>
-                <td>${team.gf}</td>
-                <td>${team.ga}</td>
-                <td>${goalDifference > 0 ? "+" : ""}${goalDifference}</td>
-                <td><strong>${team.points}</strong></td>
-              </tr>`;
-          }).join("");
-
-        } catch (error) {
-          container.innerHTML = `
-            <tr>
-              <td colspan="10" class="muted">
-                Unable to load Champions League standings.
-              </td>
-            </tr>`;
-          console.error(error);
+      [home, away].forEach(team => {
+        if (!teams[team.id]) {
+          teams[team.id] = {
+            id: team.id,
+            name: team.shortName || team.name,
+            crest: team.crest || "",
+            played: 0,
+            won: 0,
+            draw: 0,
+            lost: 0,
+            gf: 0,
+            ga: 0,
+            points: 0
+          };
         }
-      }
+      });
 
-  async function loadArsenalMatches() {
+      const h = teams[home.id];
+      const a = teams[away.id];
+
+      h.played++;
+      a.played++;
+
+      h.gf += score.home;
+      h.ga += score.away;
+
+      a.gf += score.away;
+      a.ga += score.home;
+
+      if (score.home > score.away) {
+        h.won++;
+        h.points += 3;
+        a.lost++;
+
+      } else if (score.home < score.away) {
+        a.won++;
+        a.points += 3;
+        h.lost++;
+
+      } else {
+        h.draw++;
+        a.draw++;
+        h.points++;
+        a.points++;
+      }
+    });
+
+    const standings = Object.values(teams).sort((a, b) =>
+      b.points - a.points ||
+      (b.gf - b.ga) - (a.gf - a.ga) ||
+      b.gf - a.gf ||
+      b.won - a.won ||
+      a.name.localeCompare(b.name)
+    );
+
+    if (standings.length === 0) {
+      container.innerHTML = `
+        <tr>
+          <td colspan="10" class="muted">
+            No completed league phase matches available.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    container.innerHTML = standings.map((team, index) => {
+      const goalDifference = team.gf - team.ga;
+
+      return `
+        <tr>
+          <td>${index + 1}</td>
+
+          <td>
+            <div style="display:flex; align-items:center; gap:8px">
+              ${team.crest ? `
+                <img
+                  src="${team.crest}"
+                  alt=""
+                  style="width:22px; height:22px; object-fit:contain"
+                >
+              ` : ""}
+              <strong>${team.name}</strong>
+            </div>
+          </td>
+
+          <td>${team.played}</td>
+          <td>${team.won}</td>
+          <td>${team.draw}</td>
+          <td>${team.lost}</td>
+          <td>${team.gf}</td>
+          <td>${team.ga}</td>
+          <td>${goalDifference > 0 ? "+" : ""}${goalDifference}</td>
+          <td><strong>${team.points}</strong></td>
+        </tr>`;
+    }).join("");
+
+  } catch (error) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="10" class="muted">
+          Unable to load Champions League standings.
+        </td>
+      </tr>`;
+    console.error(error);
+  }
+}
+
+
+// ARSENAL FIXTURES & RESULTS
+
+async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
 
   try {
@@ -704,13 +780,16 @@ updateClocks();
     const data = await response.json();
 
     const matches = data.matches || [];
-    const selectedCompetition = document.getElementById("arsenal-competition").value;
+
+    const selectedCompetition =
+      document.getElementById("arsenal-competition").value;
 
     const filteredMatches = selectedCompetition === "all"
       ? matches
       : matches.filter(match =>
           match.competition?.name === selectedCompetition
         );
+
     if (filteredMatches.length === 0) {
       container.innerHTML = `
         <div class="empty">
@@ -719,26 +798,6 @@ updateClocks();
         </div>`;
       return;
     }
-
-    const formatDate = date => {
-      const selectedZone = document.getElementById("arsenal-timezone").value;
-
-      const options = {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      };
-
-      if (selectedZone !== "local") {
-        options.timeZone = selectedZone;
-      }
-
-      return new Intl.DateTimeFormat("en-GB", options)
-        .format(new Date(date));
-    };
 
     container.innerHTML = `
       <div class="table-wrap">
@@ -751,6 +810,7 @@ updateClocks();
               <th>SCORE / STATUS</th>
             </tr>
           </thead>
+
           <tbody>
             ${filteredMatches.map(match => {
               const home = match.homeTeam?.name || "TBC";
@@ -760,25 +820,38 @@ updateClocks();
 
               const result = finished && score
                 ? `${score.home ?? "-"} : ${score.away ?? "-"}`
-                : match.status === "IN_PLAY" || match.status === "PAUSED"
+                : match.status === "IN_PLAY" ||
+                  match.status === "PAUSED"
                   ? "LIVE"
-                  : match.status === "SCHEDULED" || match.status === "TIMED"
+                  : match.status === "SCHEDULED" ||
+                    match.status === "TIMED"
                     ? "UPCOMING"
                     : match.status;
 
               return `
                 <tr>
-                  <td>${formatDate(match.utcDate)}</td>
+                  <td>${formatMatchDate(match.utcDate)}</td>
+
                   <td>${match.competition?.name || "-"}</td>
-                  <td><strong>${home}</strong><br>vs<br><strong>${away}</strong></td>
+
+                  <td>
+                    <strong>${home}</strong>
+                    <br>vs<br>
+                    <strong>${away}</strong>
+                  </td>
+
                   <td>${result}</td>
                 </tr>`;
             }).join("")}
           </tbody>
         </table>
       </div>
-      <p class="muted">Season 2026/27 · Source: football-data.org</p>
+
+      <p class="muted">
+        Season 2026/27 · Source: football-data.org
+      </p>
     `;
+
   } catch (error) {
     container.innerHTML = `
       <div class="empty">
@@ -789,33 +862,54 @@ updateClocks();
   }
 }
 
+
+// INITIAL LOAD
+
 loadArsenalMatches();
 loadOverviewUpcoming();
 loadPremierLeagueStandings();
 loadChampionsLeagueStandings();
 
+
+// TIME ZONE SELECTORS
+
 const arsenalTimezone = document.getElementById("arsenal-timezone");
 const overviewTimezone = document.getElementById("overview-timezone");
 
-arsenalTimezone.addEventListener("change", () => {
-  overviewTimezone.value = arsenalTimezone.value;
-  loadArsenalMatches();
-  loadOverviewUpcoming();
-  loadPremierLeagueStandings();
-  loadChampionsLeagueStandings();
-});
+if (arsenalTimezone && overviewTimezone) {
+  arsenalTimezone.addEventListener("change", () => {
+    overviewTimezone.value = arsenalTimezone.value;
 
-overviewTimezone.addEventListener("change", () => {
-  arsenalTimezone.value = overviewTimezone.value;
-  loadArsenalMatches();
-  loadOverviewUpcoming();
-  loadPremierLeagueStandings();
-  loadChampionsLeagueStandings();
-});
+    loadArsenalMatches();
+    loadOverviewUpcoming();
+  });
 
-document.getElementById("arsenal-competition").addEventListener("change", loadArsenalMatches);
+  overviewTimezone.addEventListener("change", () => {
+    arsenalTimezone.value = overviewTimezone.value;
 
-setInterval(updateClocks,1000);
+    loadArsenalMatches();
+    loadOverviewUpcoming();
+  });
+}
+
+
+// COMPETITION FILTER
+
+const competitionSelect = document.getElementById("arsenal-competition");
+
+if (competitionSelect) {
+  competitionSelect.addEventListener(
+    "change",
+    loadArsenalMatches
+  );
+}
+
+
+// CLOCK UPDATE
+
+updateClocks();
+setInterval(updateClocks, 1000);
+
 </script>
 
 </body>
