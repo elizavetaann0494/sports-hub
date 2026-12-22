@@ -97,6 +97,30 @@ export default {
     }
 
     // Serve the website
+    // API-Football connection test
+if (url.pathname === "/api/apifootball/status") {
+  if (!env.API_FOOTBALL_KEY) {
+    return Response.json(
+      { error: "API_FOOTBALL_KEY is not configured" },
+      { status: 500 }
+    );
+  }
+
+  const response = await fetch(
+    "https://v3.football.api-sports.io/status",
+    {
+      headers: {
+        "x-apisports-key": env.API_FOOTBALL_KEY
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  return Response.json(data, {
+    status: response.status
+  });
+}
     return env.ASSETS.fetch(request);
   }
 };
