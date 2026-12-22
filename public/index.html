@@ -826,6 +826,7 @@ updateClocks();
 loadArsenalMatches();
 loadOverviewUpcoming();
 loadPremierLeagueStandings();
+loadChampionsLeagueStandings();
 
 const arsenalTimezone = document.getElementById("arsenal-timezone");
 const overviewTimezone = document.getElementById("overview-timezone");
@@ -835,6 +836,7 @@ arsenalTimezone.addEventListener("change", () => {
   loadArsenalMatches();
   loadOverviewUpcoming();
   loadPremierLeagueStandings();
+  loadChampionsLeagueStandings();
 });
 
 overviewTimezone.addEventListener("change", () => {
@@ -842,6 +844,7 @@ overviewTimezone.addEventListener("change", () => {
   loadArsenalMatches();
   loadOverviewUpcoming();
   loadPremierLeagueStandings();
+  loadChampionsLeagueStandings();
 });
 
 document.getElementById("arsenal-competition").addEventListener("change", loadArsenalMatches);
