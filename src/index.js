@@ -130,7 +130,7 @@ export default {
       }
 
       const response = await fetch(
-        "https://v3.football.api-sports.io/leagues?country=England&season=2026",
+        "https://v3.football.api-sports.io/leagues?country=England&season=2024",
         {
           headers: {
             "x-apisports-key": env.API_FOOTBALL_KEY
