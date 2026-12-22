@@ -379,6 +379,89 @@ document.querySelectorAll(".nav-btn").forEach(button => {
 });
 
 updateClocks();
+  async function loadArsenalMatches() {
+  const container = document.getElementById("arsenal-matches");
+
+  try {
+    const response = await fetch("/api/arsenal/matches?season=2026");
+
+    if (!response.ok) {
+      throw new Error("API error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    const matches = data.matches || [];
+
+    if (matches.length === 0) {
+      container.innerHTML = `
+        <div class="empty">
+          <strong>No matches found</strong>
+          No matches are available for this season.
+        </div>`;
+      return;
+    }
+
+    const formatDate = date => new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Yekaterinburg"
+    }).format(new Date(date));
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>COMPETITION</th>
+              <th>MATCH</th>
+              <th>SCORE / STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matches.map(match => {
+              const home = match.homeTeam?.name || "TBC";
+              const away = match.awayTeam?.name || "TBC";
+              const score = match.score?.fullTime;
+              const finished = match.status === "FINISHED";
+
+              const result = finished && score
+                ? `${score.home ?? "-"} : ${score.away ?? "-"}`
+                : match.status === "IN_PLAY" || match.status === "PAUSED"
+                  ? "LIVE"
+                  : match.status === "SCHEDULED" || match.status === "TIMED"
+                    ? "UPCOMING"
+                    : match.status;
+
+              return `
+                <tr>
+                  <td>${formatDate(match.utcDate)}</td>
+                  <td>${match.competition?.name || "-"}</td>
+                  <td><strong>${home}</strong><br>vs<br><strong>${away}</strong></td>
+                  <td>${result}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Season 2026/27 · Source: football-data.org</p>
+    `;
+  } catch (error) {
+    container.innerHTML = `
+      <div class="empty">
+        <strong>Unable to load matches</strong>
+        Please try again later.
+      </div>`;
+    console.error(error);
+  }
+}
+
+loadArsenalMatches();
+  
 setInterval(updateClocks,1000);
 </script>
 
