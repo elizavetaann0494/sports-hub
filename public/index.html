@@ -1435,7 +1435,113 @@ async function loadPlayerStatistics() {
   
 let arsenalMatchesCache = null;
 let arsenalMatchesPromise = null;
-  
+
+function renderMatchCenter(matches) {
+  const container = document.getElementById("match-center-content");
+
+  if (!container) return;
+
+  const now = Date.now();
+
+  const nextMatch = matches
+    .filter(match =>
+      match.status !== "FINISHED" &&
+      match.status !== "CANCELLED" &&
+      match.status !== "POSTPONED" &&
+      new Date(match.utcDate).getTime() >= now
+    )
+    .sort((a, b) =>
+      new Date(a.utcDate) - new Date(b.utcDate)
+    )[0];
+
+  if (!nextMatch) {
+    container.innerHTML = `
+      <div class="empty">
+        <strong>No upcoming matches</strong>
+        The next Arsenal fixture is not available yet.
+      </div>`;
+    return;
+  }
+
+  const arsenal = nextMatch.homeTeam?.id === 57
+    ? nextMatch.homeTeam
+    : nextMatch.awayTeam;
+
+  const opponent = nextMatch.homeTeam?.id === 57
+    ? nextMatch.awayTeam
+    : nextMatch.homeTeam;
+
+  const isHome = nextMatch.homeTeam?.id === 57;
+
+  const matchDate = new Date(nextMatch.utcDate);
+
+  const timezone = document.getElementById("overview-timezone")?.value
+    || "Asia/Yekaterinburg";
+
+  const dateText = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(matchDate);
+
+  const timeText = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(matchDate);
+
+  const countdown = matchDate.getTime() - now;
+  const days = Math.floor(countdown / 86400000);
+  const hours = Math.floor((countdown % 86400000) / 3600000);
+  const minutes = Math.floor((countdown % 3600000) / 60000);
+
+  container.innerHTML = `
+    <div style="text-align:center; margin-bottom:18px;">
+      <span class="muted">${nextMatch.competition?.name || "Football"}</span>
+    </div>
+
+    <div style="
+      display:flex;
+      justify-content:space-around;
+      align-items:center;
+      gap:12px;
+      text-align:center;
+    ">
+      <div style="flex:1;">
+        <img src="${arsenal.crest || ""}"
+             alt=""
+             style="width:64px;height:64px;object-fit:contain;">
+        <strong style="display:block;margin-top:8px;">
+          ${arsenal.shortName || arsenal.name}
+        </strong>
+        <span class="muted">${isHome ? "HOME" : "AWAY"}</span>
+      </div>
+
+      <div style="font-size:22px;font-weight:700;">VS</div>
+
+      <div style="flex:1;">
+        <img src="${opponent.crest || ""}"
+             alt=""
+             style="width:64px;height:64px;object-fit:contain;">
+        <strong style="display:block;margin-top:8px;">
+          ${opponent.shortName || opponent.name}
+        </strong>
+        <span class="muted">${isHome ? "AWAY" : "HOME"}</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:22px;">
+      <strong>${dateText}</strong>
+      <div style="font-size:24px;font-weight:700;margin-top:4px;">
+        ${timeText}
+      </div>
+      <div class="muted" style="margin-top:12px;">
+        ${days}d ${hours}h ${minutes}m until kick-off
+      </div>
+    </div>
+  `;
+}  
 async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
   const seasonSelect = document.getElementById("arsenal-season");
@@ -1481,7 +1587,8 @@ async function loadArsenalMatches() {
     }
 
     renderArsenalStatistics(matches);
-
+    renderMatchCenter(matches);
+    
     const selectedCompetition =
       document.getElementById("arsenal-competition").value;
 
