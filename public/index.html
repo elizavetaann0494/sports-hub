@@ -810,11 +810,49 @@ async function loadPremierLeagueStandings() {
 
         <td>
           <div style="display:flex; align-items:center; gap:8px">
-            <img
-              src="${team.team.crest}"
-              alt=""
-              style="width:22px; height:22px; object-fit:contain"
-            >
+            <span style="position:relative; display:inline-block; width:30px; height:30px; flex-shrink:0;">
+              <img
+                src="${team.team.crest}"
+                alt=""
+                style="width:30px; height:30px; object-fit:contain"
+              >
+
+              ${team.team.name === "Manchester United" ? `
+                <span style="
+                  position:absolute;
+                  top:-12px;
+                  right:-5px;
+                  width:0;
+                  height:0;
+                  border-left:13px solid transparent;
+                  border-right:13px solid transparent;
+                  border-bottom:27px solid #d71920;
+                  transform:rotate(25deg);
+                  z-index:2;
+                "></span>
+                <span style="
+                  position:absolute;
+                  top:9px;
+                  right:-5px;
+                  width:27px;
+                  height:6px;
+                  background:white;
+                  border-radius:5px;
+                  transform:rotate(25deg);
+                  z-index:3;
+                "></span>
+                <span style="
+                  position:absolute;
+                  top:-12px;
+                  right:14px;
+                  width:9px;
+                  height:9px;
+                  background:white;
+                  border-radius:50%;
+                  z-index:3;
+                "></span>
+  `             : ""}
+            </span>
             <strong>${team.team.shortName || team.team.name}</strong>
           </div>
         </td>
