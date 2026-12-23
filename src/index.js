@@ -182,7 +182,7 @@ export default {
       });
     }
 
-    // TEST: Extract Arsenal men's news links
+    // TEST: Inspect Arsenal news page structure
     if (url.pathname === "/api/arsenal/news-test") {
       const response = await fetch(
         "https://www.arsenal.com/news/men/1",
@@ -195,20 +195,32 @@ export default {
 
       const html = await response.text();
 
-      const links = [...html.matchAll(
-        /<a\b[^>]*href=["']([^"']*\/news\/[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
-      )].map(match => ({
-        url: match[1],
-        title: match[2].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
-      })).filter(item => item.title.length > 10);
+      const terms = [
+        "application/ld+json",
+        "application/json",
+        "__NEXT_DATA__",
+        "article",
+        "news-card",
+        "news-item",
+        "data-title"
+      ];
+
+      const results = {};
+
+      for (const term of terms) {
+        const index = html.toLowerCase().indexOf(term.toLowerCase());
+
+        results[term] = index >= 0
+          ? html.slice(Math.max(0, index - 150), index + 500)
+          : "Not found";
+      }
 
       return Response.json({
         status: response.status,
-        count: links.length,
-        news: links.slice(0, 20)
+        htmlLength: html.length,
+        structure: results
       });
     }
-
     // Serve the website
     return env.ASSETS.fetch(request);
   }
