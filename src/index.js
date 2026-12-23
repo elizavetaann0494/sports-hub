@@ -182,45 +182,7 @@ export default {
       });
     }
 
-    // TEST: Inspect Arsenal news page structure
-    if (url.pathname === "/api/arsenal/news-test") {
-      const response = await fetch(
-        "https://www.arsenal.com/news/men/1",
-        {
-          headers: {
-            "User-Agent": "Mozilla/5.0"
-          }
-        }
-      );
-
-      const html = await response.text();
-
-      const terms = [
-        "application/ld+json",
-        "application/json",
-        "__NEXT_DATA__",
-        "article",
-        "news-card",
-        "news-item",
-        "data-title"
-      ];
-
-      const results = {};
-
-      for (const term of terms) {
-        const index = html.toLowerCase().indexOf(term.toLowerCase());
-
-        results[term] = index >= 0
-          ? html.slice(Math.max(0, index - 150), index + 500)
-          : "Not found";
-      }
-
-      return Response.json({
-        status: response.status,
-        htmlLength: html.length,
-        structure: results
-      });
-    }
+    
     // Serve the website
     return env.ASSETS.fetch(request);
   }
