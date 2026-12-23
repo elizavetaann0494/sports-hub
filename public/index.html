@@ -1748,6 +1748,8 @@ function applyCompetitionView() {
       isVisible = panelType !== "statistics";
     } else if (selectedCompetition === "statistics") {
       isVisible = panelType === "statistics";
+    } else if (selectedCompetition === "news") {
+      isVisible = panelType === "news";
     } else {
       isVisible =
         panelType === "matches" ||
