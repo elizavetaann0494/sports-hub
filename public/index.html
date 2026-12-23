@@ -817,7 +817,7 @@ async function loadPremierLeagueStandings() {
                 style="width:30px; height:30px; object-fit:contain"
               >
 
-              ${team.team.name === "Manchester United" ? `
+              ${team.team.name === "Manchester United FC" ? `
                 <span style="
                   position:absolute;
                   top:-12px;
@@ -853,7 +853,7 @@ async function loadPremierLeagueStandings() {
                 "></span>
   `             : ""}
             </span>
-            ${team.team.name} (${team.team.shortName})
+            ${team.team.shortName || team.team.name}
           </div>
         </td>
 
