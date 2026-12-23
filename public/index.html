@@ -726,16 +726,35 @@ async function loadOverviewUpcoming() {
   const container = document.getElementById("overview-upcoming");
 
   try {
-    const response = await fetch("/api/arsenal/matches?season=2026");
+    let matches;
 
-    if (!response.ok) {
-      throw new Error("API error: " + response.status);
+    // Use the same cache as Arsenal Matches
+    if (arsenalMatchesCache !== null) {
+      matches = arsenalMatchesCache;
+    } else {
+      if (!arsenalMatchesPromise) {
+        arsenalMatchesPromise = fetch("/api/arsenal/matches?season=2026")
+          .then(response => {
+            if (!response.ok) {
+              throw new Error("API error: " + response.status);
+            }
+            return response.json();
+          })
+          .then(data => {
+            arsenalMatchesCache = data.matches || [];
+            return arsenalMatchesCache;
+          })
+          .finally(() => {
+            arsenalMatchesPromise = null;
+          });
+      }
+
+      matches = await arsenalMatchesPromise;
     }
 
-    const data = await response.json();
     const now = new Date();
 
-    const upcoming = (data.matches || [])
+    const upcoming = matches
       .filter(match =>
         new Date(match.utcDate) > now &&
         ["SCHEDULED", "TIMED"].includes(match.status)
