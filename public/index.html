@@ -1530,6 +1530,16 @@ async function loadArsenalMatches() {
 
 // INITIAL LOAD
 
+// SEASON SELECTOR
+
+const arsenalSeason = document.getElementById("arsenal-season");
+
+if (arsenalSeason) {
+  arsenalSeason.addEventListener("change", () => {
+    loadArsenalMatches();
+  });
+}
+  
 loadArsenalMatches();
 loadOverviewUpcoming();
 loadPremierLeagueStandings();
