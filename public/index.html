@@ -818,39 +818,43 @@ async function loadPremierLeagueStandings() {
               >
 
               ${team.team.name === "Manchester United FC" ? `
-                <span style="
-                  position:absolute;
-                  top:-12px;
-                  right:-5px;
-                  width:0;
-                  height:0;
-                  border-left:13px solid transparent;
-                  border-right:13px solid transparent;
-                  border-bottom:27px solid #d71920;
-                  transform:rotate(25deg);
-                  z-index:2;
-                "></span>
-                <span style="
-                  position:absolute;
-                  top:9px;
-                  right:-5px;
-                  width:27px;
-                  height:6px;
-                  background:white;
-                  border-radius:5px;
-                  transform:rotate(25deg);
-                  z-index:3;
-                "></span>
-                <span style="
-                  position:absolute;
-                  top:-12px;
-                  right:14px;
-                  width:9px;
-                  height:9px;
-                  background:white;
-                  border-radius:50%;
-                  z-index:3;
-                "></span>
+                    <span style="
+                      position:absolute;
+                      width:30px;
+                      height:23px;
+                      background:linear-gradient(145deg,#ed1c24,#a50000);
+                      border-radius:80% 15% 10% 10%;
+                      top:-19px;
+                      right:-8px;
+                      transform:rotate(22deg);
+                      z-index:4;
+                      box-shadow:inset -3px -2px 4px rgba(0,0,0,.2);
+                    "></span>
+
+                    <span style="
+                      position:absolute;
+                      width:31px;
+                      height:7px;
+                      background:linear-gradient(#fff,#e5e5e5);
+                      border-radius:8px;
+                      top:-1px;
+                      right:-9px;
+                      transform:rotate(22deg);
+                      z-index:5;
+                      box-shadow:0 1px 3px rgba(0,0,0,.25);
+                    "></span>
+
+                    <span style="
+                      position:absolute;
+                      width:10px;
+                      height:10px;
+                      background:#fff;
+                      border-radius:50%;
+                      top:-23px;
+                      right:14px;
+                      z-index:6;
+                      box-shadow:0 1px 3px rgba(0,0,0,.3);
+                    "></span>
   `             : ""}
             </span>
             ${team.team.shortName || team.team.name}
