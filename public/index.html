@@ -1419,7 +1419,11 @@ async function loadPlayerStatistics() {
     loadAndRender("PL", "pl-top-scorers", "pl-top-assists"),
     loadAndRender("CL", "cl-top-scorers", "cl-top-assists")
   ]);
-}  
+} 
+  
+let arsenalMatchesCache = null;
+let arsenalMatchesPromise = null;
+  
 async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
   const seasonSelect = document.getElementById("arsenal-season");
@@ -1437,17 +1441,35 @@ async function loadArsenalMatches() {
   seasonMessage.style.display = "none";
 
   try {
-    const response = await fetch("/api/arsenal/matches?season=2026");
+    let matches;
 
-    if (!response.ok) {
-      throw new Error("API error: " + response.status);
+    // Используем сохранённые данные, если они уже загружены
+    if (arsenalMatchesCache !== null) {
+      matches = arsenalMatchesCache;
+    } else {
+      // Если запрос уже выполняется, ждём его вместо нового запроса
+      if (!arsenalMatchesPromise) {
+        arsenalMatchesPromise = fetch("/api/arsenal/matches?season=2026")
+          .then(response => {
+            if (!response.ok) {
+              throw new Error("API error: " + response.status);
+            }
+            return response.json();
+          })
+          .then(data => {
+            arsenalMatchesCache = data.matches || [];
+            return arsenalMatchesCache;
+          })
+          .finally(() => {
+            arsenalMatchesPromise = null;
+          });
+      }
+
+      matches = await arsenalMatchesPromise;
     }
 
-    const data = await response.json();
-
-    const matches = data.matches || [];
     renderArsenalStatistics(matches);
-    
+
     const selectedCompetition =
       document.getElementById("arsenal-competition").value;
 
@@ -1498,15 +1520,12 @@ async function loadArsenalMatches() {
               return `
                 <tr>
                   <td>${formatMatchDate(match.utcDate)}</td>
-
                   <td>${match.competition?.name || "-"}</td>
-
                   <td>
                     <strong>${home}</strong>
                     <br>vs<br>
                     <strong>${away}</strong>
                   </td>
-
                   <td>${result}</td>
                 </tr>`;
             }).join("")}
