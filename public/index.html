@@ -1728,7 +1728,13 @@ function applyCompetitionView() {
     document.getElementById("arsenal-competition").value;
 
   const panels = document.querySelectorAll("[data-competition]");
+  const timezoneSelect = document.getElementById("arsenal-timezone");
 
+  if (timezoneSelect) {
+    timezoneSelect.style.display =
+      selectedCompetition === "statistics" ? "none" : "";
+  }
+  
   panels.forEach(panel => {
     const panelType = panel.dataset.competition;
 
