@@ -340,28 +340,30 @@ tbody tr:hover{
     </div>
 
     <div class="panel match-center">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div>
       <div class="eyebrow">ARSENAL FC</div>
       <h3>Next Match</h3>
-
-      <div id="match-center-content">
-        <div class="empty">
-          <strong>Loading next match...</strong>
-          Fetching the next Arsenal fixture.
-        </div>
-      </div>
     </div>
-    
-    <div class="panel">
-      <h3>Upcoming Events</h3>
 
-      <div class="toolbar">
-        <select id="overview-timezone" aria-label="Select time zone">
-          <option value="Asia/Yekaterinburg" selected>Chelyabinsk (UTC+5)</option>
-          <option value="Africa/Kigali">Kigali (UTC+2)</option>
-          <option value="Asia/Shanghai">Beijing (UTC+8)</option>
-          <option value="local">Local time</option>
-        </select>
-      </div>
+    <select id="overview-timezone" aria-label="Select time zone">
+      <option value="Asia/Yekaterinburg" selected>Chelyabinsk (UTC+5)</option>
+      <option value="Africa/Kigali">Kigali (UTC+2)</option>
+      <option value="Asia/Shanghai">Beijing (UTC+8)</option>
+      <option value="local">Local time</option>
+    </select>
+  </div>
+
+  <div id="match-center-content">
+    <div class="empty">
+      <strong>Loading next match...</strong>
+      Fetching the next Arsenal fixture.
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Upcoming Events</h3>
 
   <div id="overview-upcoming">
     <div class="empty">
@@ -371,12 +373,12 @@ tbody tr:hover{
   </div>
 </div>
 
-    <div class="panel">
-      <h3>Dashboard Information</h3>
-      <p class="muted">Our football dashboard brings together Arsenal fixtures and results, Premier League and Champions League standings, and team statistics.</p>
-      <p class="muted">Match dates and kick-off times are displayed in Kigali, Chelyabinsk and Beijing time.</p>
-    </div>
-  </section>
+<div class="panel">
+  <h3>Dashboard Information</h3>
+  <p class="muted">Our football dashboard brings together Arsenal fixtures and results, Premier League and Champions League standings, and team statistics.</p>
+  <p class="muted">Match dates and kick-off times are displayed in Kigali, Chelyabinsk and Beijing time.</p>
+</div>
+</section>
 
   <section id="arsenal" class="section">
     <div class="section-heading">
