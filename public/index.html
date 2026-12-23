@@ -401,7 +401,6 @@ tbody tr:hover{
     <option value="FA Cup">FA Cup</option>
     <option value="EFL Cup">EFL Cup</option>
     <option value="statistics">Statistics</option>
-    <option value="news">News</option>
   </select>
 
   <select id="arsenal-timezone" aria-label="Select time zone">
@@ -567,15 +566,6 @@ tbody tr:hover{
 
     <h3>Home vs Away</h3>
     <div id="statistics-home-away"></div>
-  </div>
-
-  <div class="panel" data-competition="news">
-    <h3>Arsenal News</h3>
-
-    <div class="empty">
-      <strong>Loading Arsenal news...</strong>
-      Fetching the latest club updates.
-    </div>
   </div>
   </section>
 
@@ -1748,8 +1738,6 @@ function applyCompetitionView() {
       isVisible = panelType !== "statistics";
     } else if (selectedCompetition === "statistics") {
       isVisible = panelType === "statistics";
-    } else if (selectedCompetition === "news") {
-      isVisible = panelType === "news";
     } else {
       isVisible =
         panelType === "matches" ||
