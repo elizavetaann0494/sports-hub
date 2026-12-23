@@ -182,7 +182,7 @@ export default {
       });
     }
 
-    // TEST: Official Arsenal news source
+    // TEST: Extract Arsenal men's news links
     if (url.pathname === "/api/arsenal/news-test") {
       const response = await fetch(
         "https://www.arsenal.com/news/men/1",
@@ -195,13 +195,17 @@ export default {
 
       const html = await response.text();
 
+      const links = [...html.matchAll(
+        /<a\b[^>]*href=["']([^"']*\/news\/[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
+      )].map(match => ({
+        url: match[1],
+        title: match[2].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+      })).filter(item => item.title.length > 10);
+
       return Response.json({
         status: response.status,
-        contentType: response.headers.get("content-type"),
-        pageLoaded: html.length > 0,
-        pageTitle:
-          html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1] || null,
-        htmlLength: html.length
+        count: links.length,
+        news: links.slice(0, 20)
       });
     }
 
