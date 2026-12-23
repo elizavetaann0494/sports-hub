@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -145,7 +144,6 @@ export default {
       });
     }
 
-    
     // API: Arsenal player statistics
     if (url.pathname === "/api/arsenal/scorers") {
       if (!env.FOOTBALL_DATA_TOKEN) {
@@ -181,6 +179,29 @@ export default {
 
       return Response.json(data, {
         status: response.status
+      });
+    }
+
+    // TEST: Official Arsenal news source
+    if (url.pathname === "/api/arsenal/news-test") {
+      const response = await fetch(
+        "https://www.arsenal.com/news/men/1",
+        {
+          headers: {
+            "User-Agent": "Mozilla/5.0"
+          }
+        }
+      );
+
+      const html = await response.text();
+
+      return Response.json({
+        status: response.status,
+        contentType: response.headers.get("content-type"),
+        pageLoaded: html.length > 0,
+        pageTitle:
+          html.match(/<title[^>]*>(.*?)<\/title>/i)?.[1] || null,
+        htmlLength: html.length
       });
     }
 
