@@ -1420,6 +1420,19 @@ async function loadPlayerStatistics() {
 }  
 async function loadArsenalMatches() {
   const container = document.getElementById("arsenal-matches");
+  const seasonSelect = document.getElementById("arsenal-season");
+  const seasonMessage = document.getElementById("arsenal-season-message");
+
+  const selectedSeason = seasonSelect.value;
+
+  if (selectedSeason !== "2026/27") {
+    container.style.display = "none";
+    seasonMessage.style.display = "block";
+    return;
+  }
+
+  container.style.display = "block";
+  seasonMessage.style.display = "none";
 
   try {
     const response = await fetch("/api/arsenal/matches?season=2026");
