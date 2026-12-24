@@ -2011,7 +2011,10 @@ function applySkatingFilters() {
   };
 
   const targetRegion = regionMap[selectedRegion];
-
+  console.log("Selected:", selectedRegion);
+  console.log("Target:", targetRegion);
+  console.log("Panels:", panels.length);
+  
   panels.forEach(panel => {
     const region = panel.dataset.region;
 
