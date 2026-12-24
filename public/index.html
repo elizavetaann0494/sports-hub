@@ -2004,13 +2004,8 @@ function applySkatingFilters() {
 
   const panels = document.querySelectorAll("#skating [data-region]");
 
-  const regionMap = {
-    "all": "all",
-    "International": "international",
-    "Russian Competitions": "russian"
-  };
-
-  const targetRegion = regionMap[selectedRegion];
+  const targetRegion = selectedRegion;
+  
   console.log("Selected:", selectedRegion);
   console.log("Target:", targetRegion);
   console.log("Panels:", panels.length);
