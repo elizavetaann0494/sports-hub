@@ -2021,6 +2021,17 @@ function applySkatingFilters() {
   });
 }
 
+const skatingRegion = document.getElementById("skating-region");
+const skatingCategory = document.getElementById("skating-category");
+
+if (skatingRegion) {
+  skatingRegion.addEventListener("change", applySkatingFilters);
+}
+
+if (skatingCategory) {
+  skatingCategory.addEventListener("change", applySkatingFilters);
+}
+
 applySkatingFilters();
 
 </script>
