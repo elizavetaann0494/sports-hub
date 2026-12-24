@@ -2004,26 +2004,23 @@ function applySkatingFilters() {
 
   const panels = document.querySelectorAll("#skating [data-region]");
 
+  const regionMap = {
+    "all": "all",
+    "International": "international",
+    "Russian Competitions": "russian"
+  };
+
+  const targetRegion = regionMap[selectedRegion];
+
   panels.forEach(panel => {
     const region = panel.dataset.region;
 
     const regionVisible =
-      selectedRegion === "all" ||
-      selectedRegion === region;
+      targetRegion === "all" ||
+      targetRegion === region;
 
     panel.style.display = regionVisible ? "" : "none";
   });
-}
-
-const skatingRegion = document.getElementById("skating-region");
-const skatingCategory = document.getElementById("skating-category");
-
-if (skatingRegion) {
-  skatingRegion.addEventListener("change", applySkatingFilters);
-}
-
-if (skatingCategory) {
-  skatingCategory.addEventListener("change", applySkatingFilters);
 }
 
 applySkatingFilters();
