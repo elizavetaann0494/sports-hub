@@ -845,7 +845,7 @@ tbody tr:hover{
   </div>
 </div>
 
-    <div class="panel">
+    <div class="panel" id="skating-athletes">
       <h3>Athletes</h3>
       <div class="empty">
         Athlete profiles, country, eligibility and participation status will be displayed here.
@@ -2002,6 +2002,12 @@ function applySkatingFilters() {
   const selectedCategory =
     document.getElementById("skating-category").value;
 
+  const athletesPanel = document.getElementById("skating-athletes");
+
+  if (athletesPanel) {
+    athletesPanel.style.display =
+      selectedCategory === "all" ? "none" : "";
+  }
   const panels = document.querySelectorAll("#skating [data-region]");
 
   const targetRegion = selectedRegion;
